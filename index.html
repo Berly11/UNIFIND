@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniFind Admin Portal</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="styles.css?v=3.0">
+</head>
+<body class="app-shell">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="bisulogo-transparent.png" alt="BISU Logo">
+                <div>
+                    <h2>UniFind</h2>
+                    <p>Admin Portal</p>
+                </div>
+            </div>
+            <nav class="navigation">
+                <ul>
+                    <li class="active">
+                        <a href="#" data-page="dashboard">
+                            <span class="material-icons">dashboard</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="items">
+                            <span class="material-icons">inventory</span>
+                            <span>Item Management</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="app-users">
+                            <span class="material-icons">groups</span>
+                            <span>App Users</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="users">
+                            <span class="material-icons">people</span>
+                            <span>Users Management</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle">
+                        <span class="material-icons">menu</span>
+                    </button>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="notifications">
+                        <span class="material-icons" id="notification-bell" style="cursor:pointer">notifications</span>
+                        <span class="badge" id="notification-badge" style="display:none;">0</span>
+                        
+                        <div class="notifications-dropdown" id="notifications-dropdown" style="display:none;">
+                            <div class="notifications-header">
+                                <h3>Notifications</h3>
+                                <span class="material-icons" id="close-notifications" style="cursor:pointer; font-size:18px;">close</span>
+                            </div>
+                            <ul class="notifications-list" id="notifications-list">
+                                <li class="no-notifications">No new notifications</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="user-profile">
+                        <button type="button" class="user-profile-trigger" id="user-profile-trigger" aria-expanded="false">
+                            <span class="material-icons">account_circle</span>
+                            <div class="user-profile-details">
+                                <span id="user-name">Admin User</span>
+                            </div>
+                            <span class="material-icons profile-caret">expand_more</span>
+                        </button>
+                        <div class="user-profile-menu" id="user-profile-menu" style="display:none;">
+                            <button type="button" class="profile-signout" id="profile-signout-btn">
+                                <span class="material-icons">logout</span>
+                                <span>Sign out</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="content">
+                <!-- Dashboard Page -->
+                <div id="dashboard-page" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue">
+                                <span class="material-icons">inventory</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="total-items">0</h3>
+                                <p>Total Items</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-green">
+                                <span class="material-icons">check_circle</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="claimed-items">0</h3>
+                                <p>Claimed Items</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-orange">
+                                <span class="material-icons">pending_actions</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pending-items">0</h3>
+                                <p>Pending Items</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-red">
+                                <span class="material-icons">person</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="total-users">0</h3>
+                                <p>User Accounts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity">
+                        <h2>Recent Activity</h2>
+                        <div class="activity-list" id="recent-activity-list">
+                            <!-- Activities will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Page -->
+                <div id="items-page" class="page">
+                    <div class="page-header">
+                        <h2>Item Management</h2>
+                        <button class="btn btn-primary" id="add-item-btn">
+                            <span class="material-icons">add</span>
+                            Add New Item
+                        </button>
+                    </div>
+                    
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>Status:</label>
+                            <select id="status-filter">
+                                <option value="">All Statuses</option>
+                                <option value="Lost">Lost</option>
+                                <option value="Found">Found</option>
+                                <option value="Claimed">Claimed</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Category:</label>
+                            <select id="category-filter">
+                                <option value="">All Categories</option>
+                                <!-- Categories will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Search:</label>
+                            <input type="text" id="search-input" placeholder="Search items...">
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Item Name</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Reported By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="items-table-body">
+                                <!-- Items will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Users Page -->
+                <div id="users-page" class="page">
+                    <div class="page-header">
+                        <div class="page-heading">
+                            <h2>User Management</h2>
+                            <p>Manage admin and staff accounts with access to the system.</p>
+                        </div>
+                        <button class="btn btn-primary" id="add-account-btn">
+                            <span class="material-icons">person_add</span>
+                            Add Account
+                        </button>
+                    </div>
+                    
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>Search Accounts</label>
+                            <input type="text" id="user-search" placeholder="Search by name or email">
+                        </div>
+                        <div class="filter-group">
+                            <label>Filter</label>
+                            <select id="user-filter">
+                                <option value="all">All</option>
+                                <option value="admin">Admin</option>
+                                <option value="staff">Staff</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- App Users Page -->
+                <div id="app-users-page" class="page">
+                    <div class="page-header">
+                        <div class="page-heading">
+                            <h2>App Users</h2>
+                            <p>Track public users who submit item reports or receive notifications from the app.</p>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>Search App Users</label>
+                            <input type="text" id="app-user-search" placeholder="Search by name or email">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Contact Number</th>
+                                    <th>Related Item Reports</th>
+                                    <th>Notification Status</th>
+                                    <th>Date Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="app-users-table-body">
+                                <!-- App users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Adding Items -->
+    <div id="item-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Item</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="item-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="item-name">Item Name *</label>
+                            <input type="text" id="item-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <!-- Categories will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="status">Status *</label>
+                            <select id="status" required>
+                                <option value="Lost">Lost</option>
+                                <option value="Found">Found</option>
+                                <option value="Claimed">Claimed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date-time">Date & Time *</label>
+                            <input type="datetime-local" id="date-time" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="image-url">Image URL</label>
+                        <input type="text" id="image-url">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-item">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for User Accounts -->
+    <div id="account-modal" class="modal">
+        <div class="modal-content modal-content-compact">
+            <div class="modal-header">
+                <div>
+                    <h2 id="account-modal-title">Add User Account</h2>
+                    <p class="modal-subtitle">Create an admin or staff account record for authorized personnel.</p>
+                </div>
+                <span class="close" id="close-account-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="account-form">
+                    <div class="form-group">
+                        <label for="account-name">Full Name *</label>
+                        <input type="text" id="account-name" placeholder="Enter full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="account-email">Email Address *</label>
+                        <input type="email" id="account-email" placeholder="Enter email address" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="account-role">Role *</label>
+                            <select id="account-role" required>
+                                <option value="staff">Staff</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="account-status">Status *</label>
+                            <select id="account-status" required>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group permissions-group" id="account-permissions-group">
+                        <label>Staff Access Permissions</label>
+                        <p class="field-note">Choose which modules this staff account can access in the admin portal.</p>
+                        <div class="permissions-grid">
+                            <label class="permission-option">
+                                <input type="checkbox" id="permission-dashboard" value="dashboard">
+                                <span>Dashboard</span>
+                            </label>
+                            <label class="permission-option">
+                                <input type="checkbox" id="permission-items" value="items">
+                                <span>Items</span>
+                            </label>
+                            <label class="permission-option">
+                                <input type="checkbox" id="permission-app-users" value="app-users">
+                                <span>App Users</span>
+                            </label>
+                            <label class="permission-option">
+                                <input type="checkbox" id="permission-users" value="users">
+                                <span>User Management</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="admin-access-note" id="admin-access-note" style="display:none;">
+                        Admin accounts automatically receive full access to all portal modules.
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-account">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="account-submit-btn">Create Account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="logout-modal" class="modal">
+        <div class="modal-content modal-content-compact logout-modal-content">
+            <div class="modal-header logout-modal-header">
+                <div>
+                    <h2>Sign out</h2>
+                    <p class="modal-subtitle">Are you sure you want to sign out of the UniFind admin portal?</p>
+                </div>
+                <span class="close" id="close-logout-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="logout-modal-message">
+                    <div class="logout-modal-icon">
+                        <span class="material-icons">logout</span>
+                    </div>
+                    <p>Your current session will end and you will be returned to the login page.</p>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-logout">No, Stay Here</button>
+                    <button type="button" class="btn btn-danger-solid" id="confirm-logout">Yes, Sign out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialog-modal" class="modal">
+        <div class="modal-content modal-content-compact logout-modal-content dialog-modal-content">
+            <div class="modal-header logout-modal-header">
+                <div>
+                    <h2 id="dialog-title">Notice</h2>
+                    <p class="modal-subtitle" id="dialog-subtitle" style="display:none;"></p>
+                </div>
+                <span class="close" id="close-dialog-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="logout-modal-message dialog-message-box">
+                    <div class="logout-modal-icon dialog-modal-icon" id="dialog-icon">
+                        <span class="material-icons" id="dialog-icon-symbol">info</span>
+                    </div>
+                    <div class="dialog-content">
+                        <p id="dialog-message"></p>
+                        <div class="form-group dialog-input-group" id="dialog-input-group" style="display:none;">
+                            <label for="dialog-input" id="dialog-input-label">Enter a value</label>
+                            <input type="text" id="dialog-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="dialog-cancel-btn" style="display:none;">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="dialog-confirm-btn">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+
+    <!-- EmailJS SDK (Free email dispatching without a backend) -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>

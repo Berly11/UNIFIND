@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniFind Admin - Login</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="styles.css?v=3.0">
+</head>
+
+<body class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-card">
+            <div class="logo-login">
+                <img src="bisulogo-transparent.png" alt="BISU Logo" style="width: 72px; height: 72px; border-radius: 22px; object-fit: contain; box-shadow: 0 18px 36px rgba(248, 200, 17, 0.18);">
+                <div style="text-align: left;">
+                    <h1 style="margin: 0;">UniFind</h1>
+                    <p style="margin: 0;">Admin Portal</p>
+                </div>
+            </div>
+
+            <div class="auth-intro">
+                <h2>Welcome back</h2>
+                <p>Manage reported items, student accounts, notifications, and analytics from one clean command center.</p>
+            </div>
+
+            <div id="error-message" class="error-message"></div>
+
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password" required placeholder="Enter your password">
+                        <span class="material-icons toggle-password" id="toggle-password">visibility</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">Sign In</button>
+                <a href="#" class="forgot-password" id="forgot-password">Forgot Password?</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBTOBcgaYairpy_niX9ks2utHPsvf367Sk",
+            authDomain: "unfind-52652.firebaseapp.com",
+            databaseURL: "https://unfind-52652-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "unfind-52652",
+            storageBucket: "unfind-52652.firebasestorage.app",
+            messagingSenderId: "646982992855",
+            appId: "1:646982992855:web:d539ade57046d843940192",
+            measurementId: "G-07EREMYFJS"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // DOM Elements
+        const loginForm = document.getElementById('login-form');
+        const errorMessage = document.getElementById('error-message');
+        const forgotPasswordLink = document.getElementById('forgot-password');
+
+        // Password Toggle
+        const togglePassword = document.getElementById('toggle-password');
+        const passwordInput = document.getElementById('password');
+        
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.textContent = type === 'password' ? 'visibility_off' : 'visibility';
+        });
+
+        // Form submission
+        loginForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Sign in with Firebase Auth
+            firebase.auth().signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Signed in
+                    const user = userCredential.user;
+                    console.log('User signed in:', user);
+                    // Redirect to admin portal
+                    window.location.href = 'index.html';
+                })
+                .catch((error) => {
+                    const errorCode = error.code;
+                    const errorMessageText = error.message;
+
+                    // Display error message
+                    errorMessage.textContent = errorMessageText;
+                    errorMessage.style.background = '#FFEBEE';
+                    errorMessage.style.color = '#F44336';
+                    errorMessage.style.display = 'block';
+
+                    console.error('Login error:', errorCode, errorMessageText);
+                });
+        });
+
+        // Forgot Password functionality
+        forgotPasswordLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            
+            if (!email) {
+                errorMessage.textContent = 'Please enter your email address in the field above to reset your password.';
+                errorMessage.style.background = '#FFEBEE';
+                errorMessage.style.color = '#F44336';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            firebase.auth().sendPasswordResetEmail(email)
+                .then(() => {
+                    errorMessage.textContent = 'Password reset email sent! Please check your inbox.';
+                    errorMessage.style.background = '#E8F5E9';
+                    errorMessage.style.color = '#2E7D32';
+                    errorMessage.style.display = 'block';
+                })
+                .catch((error) => {
+                    errorMessage.textContent = error.message;
+                    errorMessage.style.background = '#FFEBEE';
+                    errorMessage.style.color = '#F44336';
+                    errorMessage.style.display = 'block';
+                });
+        });
+    </script>
+</body>
+
+</html>

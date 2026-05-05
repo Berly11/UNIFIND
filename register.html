@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniFind - Register</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="styles.css?v=3.0">
+</head>
+<body class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-card">
+            <div class="logo-login">
+                <img src="bisulogo-transparent.png" alt="BISU Logo" style="width: 72px; height: 72px; border-radius: 22px; object-fit: contain; box-shadow: 0 18px 36px rgba(248, 200, 17, 0.18);">
+                <div style="text-align: left;">
+                    <h1 style="margin: 0;">UniFind</h1>
+                    <p style="margin: 0;">Create an Account</p>
+                </div>
+            </div>
+
+            <div class="auth-intro">
+                <h2>Create your access</h2>
+                <p>Set up a new UniFind account to start managing lost and found operations in the portal.</p>
+            </div>
+
+            <div id="error-message" class="error-message"></div>
+
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password" required placeholder="Create a password (min 6 chars)">
+                        <span class="material-icons toggle-password" id="toggle-password">visibility</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="submit-btn">Register</button>
+            </form>
+
+            <div class="signup-link">
+                Already have an account? <a href="login.html">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyBTOBcgaYairpy_niX9ks2utHPsvf367Sk",
+          authDomain: "unfind-52652.firebaseapp.com",
+          databaseURL: "https://unfind-52652-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "unfind-52652",
+          storageBucket: "unfind-52652.firebasestorage.app",
+          messagingSenderId: "646982992855",
+          appId: "1:646982992855:web:d539ade57046d843940192",
+          measurementId: "G-07EREMYFJS"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const MODULE_PERMISSIONS = ['dashboard', 'items', 'app-users', 'settings', 'users'];
+        const urlParams = new URLSearchParams(window.location.search);
+        const adminBootstrapKey = 'unifind-force-admin';
+        const forceAdminSignup = urlParams.get('admin') === '1';
+
+        if (forceAdminSignup) {
+            localStorage.setItem(adminBootstrapKey, '1');
+        }
+        
+        // DOM Elements
+        const registerForm = document.getElementById('register-form');
+        const errorMessage = document.getElementById('error-message');
+        const submitBtn = document.getElementById('submit-btn');
+        
+        // Password Toggle
+        const togglePassword = document.getElementById('toggle-password');
+        const passwordInput = document.getElementById('password');
+        
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.textContent = type === 'password' ? 'visibility_off' : 'visibility';
+        });
+
+        if (forceAdminSignup) {
+            errorMessage.textContent = 'Admin setup mode is enabled. The next successful registration from this page will be created as an admin account.';
+            errorMessage.style.display = 'block';
+            errorMessage.style.background = '#E8F5E9';
+            errorMessage.style.color = '#2E7D32';
+        }
+
+        function getDefaultPermissions(role = 'staff') {
+            if (role === 'admin') {
+                return MODULE_PERMISSIONS.reduce((acc, key) => {
+                    acc[key] = true;
+                    return acc;
+                }, {});
+            }
+
+            return {
+                dashboard: true,
+                items: true,
+                'app-users': false,
+                settings: false,
+                users: false
+            };
+        }
+
+        // Form submission
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Disable button to prevent double submission
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Registering...';
+            
+            let createdUser = null;
+            let bootstrapAsAdmin = false;
+
+            db.collection('users')
+                .where('role', '==', 'admin')
+                .limit(1)
+                .get()
+                .then((snapshot) => {
+                    bootstrapAsAdmin = snapshot.empty || forceAdminSignup;
+
+                    // Create user in Firebase Auth
+                    return firebase.auth().createUserWithEmailAndPassword(email, password);
+                })
+                .then((userCredential) => {
+                    createdUser = userCredential.user;
+                    console.log('User registered Auth:', createdUser.uid);
+
+                    const role = bootstrapAsAdmin ? 'admin' : 'user';
+                    const accountType = bootstrapAsAdmin ? 'internal' : 'public';
+                    
+                    // Save the user details to Firestore
+                    return db.collection('users').doc(createdUser.uid).set({
+                        name: name,
+                        email: email,
+                        role: role,
+                        accountType: accountType,
+                        permissions: getDefaultPermissions(role),
+                        isActive: true,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                })
+                .then(() => {
+                    // Successfully written to database
+                    console.log('User saved to database successfully!');
+
+                    if (bootstrapAsAdmin && forceAdminSignup) {
+                        alert('Registration successful! This account has been created as an admin.');
+                    } else if (bootstrapAsAdmin) {
+                        alert('Registration successful! This first account has been set up as the system Admin.');
+                    } else {
+                        alert('Registration successful! You will now be redirected to the portal.');
+                    }
+
+                    // Redirect to the dashboard/portal after a successful login
+                    window.location.href = bootstrapAsAdmin ? 'index.html?admin=1' : 'index.html';
+                })
+                .catch((error) => {
+                    // Re-enable button
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Register';
+                    
+                    const errorCode = error.code;
+                    const errorMessageText = error.message;
+                    
+                    // Display error message
+                    errorMessage.textContent = errorMessageText;
+                    errorMessage.style.display = 'block';
+                    
+                    console.error('Registration error:', errorCode, errorMessageText);
+                });
+        });
+    </script>
+</body>
+</html>

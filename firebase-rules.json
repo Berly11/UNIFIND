@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["email", "role"]
+    },
+    "items": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["status", "category", "userId"]
+    },
+    "categories": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "reports": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

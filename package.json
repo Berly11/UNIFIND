@@ -1,0 +1,23 @@
+{
+  "name": "unifind-admin-portal",
+  "version": "1.0.0",
+  "description": "A web-based admin portal for managing lost and found items, users, and system analytics",
+  "main": "index.html",
+  "scripts": {
+    "start": "node ./node_modules/serve/bin/serve.js .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "unifind",
+    "lost-and-found",
+    "admin-portal",
+    "firebase",
+    "realtime-database",
+    "web-application"
+  ],
+  "author": "Marc Arron",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^6.5.8"
+  }
+}

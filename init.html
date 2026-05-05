@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initialize UniFind Database</title>
+    <link rel="stylesheet" href="styles.css?v=3.0">
+</head>
+<body class="init-page">
+    <div class="init-shell">
+        <div class="init-card">
+            <div class="init-intro">
+                <h1>Initialize UniFind</h1>
+                <p>Prepare the project database with starter records before using the admin portal. This page only updates setup data and does not change the app logic.</p>
+            </div>
+
+            <div class="instruction-card">
+                <strong>Setup checklist</strong>
+            </div>
+
+            <ul class="init-steps">
+                <li><strong>1.</strong> Replace the Firebase configuration in <code>init-firebase.js</code> with your project credentials.</li>
+                <li><strong>2.</strong> Enable Authentication and Cloud Firestore in Firebase.</li>
+                <li><strong>3.</strong> Apply your database security rules.</li>
+                <li><strong>4.</strong> Run the initializer below to load Firestore sample records used by the admin portal.</li>
+            </ul>
+
+            <button id="init-btn" class="btn-init">Initialize Database</button>
+
+            <div id="status" class="status"></div>
+
+            <div class="links">
+                <a href="login.html">Go to Login</a>
+                <a href="index.html">Open Admin Portal</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    
+    <script src="init-firebase.js"></script>
+    
+    <script>
+        document.getElementById('init-btn').addEventListener('click', function() {
+            const statusElement = document.getElementById('status');
+            
+            // Show loading status
+            statusElement.textContent = 'Initializing database...';
+            statusElement.className = 'status';
+            
+            // Initialize database with sample data
+            initializeDatabase()
+                .then((result) => {
+                    statusElement.textContent = result.message;
+                    statusElement.className = 'status success';
+                })
+                .catch(error => {
+                    statusElement.textContent = 'Error initializing database: ' + error.message;
+                    statusElement.className = 'status error';
+                });
+        });
+    </script>
+</body>
+</html>
